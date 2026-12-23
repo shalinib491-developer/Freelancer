@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="Sign in to your private Scopewise workspace.">
+  <title>Sign in · Scopewise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-story" aria-label="Scopewise introduction">
+      <a class="brand auth-brand" href="/login" aria-label="Scopewise home"><span class="brand-mark">S</span><span>scopewise<span class="brand-period">.</span></span></a>
+      <div class="story-copy">
+        <span class="story-label"><span></span> YOUR WORKSPACE, YOUR CALL</span>
+        <h1>Good work deserves<br>clear boundaries.</h1>
+        <p>Keep agreed work, new requests, and your next decision in one private place.</p>
+      </div>
+      <div class="story-points">
+        <div><span>01</span><p><strong>Keep the agreement close.</strong><br>Know what was included from the start.</p></div>
+        <div><span>02</span><p><strong>Review every new request.</strong><br>Estimate the extra time before you decide.</p></div>
+      </div>
+      <div class="story-foot"><span class="privacy-mark">⌑</span> Nothing is sent to your client automatically.</div>
+      <div class="story-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="auth-main" aria-labelledby="authTitle">
+      <div class="auth-card">
+        <div class="auth-card-mark" aria-hidden="true">↗</div>
+        <div class="auth-eyebrow">PRIVATE FREELANCER WORKSPACE</div>
+        <h2 id="authTitle">Welcome back.</h2>
+        <p class="auth-intro" id="authIntro">Sign in to continue to your project.</p>
+
+        <form id="authForm" novalidate>
+          <div class="auth-field hidden" id="nameField">
+            <label for="nameInput">Your name</label>
+            <input id="nameInput" name="name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Shalini B">
+          </div>
+          <div class="auth-field">
+            <label for="emailInput">Email address</label>
+            <input id="emailInput" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="you@example.com">
+          </div>
+          <div class="auth-field">
+            <label for="passwordInput">Password</label>
+            <div class="password-wrap">
+              <input id="passwordInput" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Enter your password">
+              <button class="password-toggle" type="button" id="passwordToggle" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+            <small class="field-hint hidden" id="passwordHint">Use at least 12 characters.</small>
+          </div>
+          <p class="auth-message" id="authMessage" role="alert" aria-live="polite"></p>
+          <button class="auth-submit" id="authSubmit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="auth-switch"><span id="switchPrompt">New to Scopewise?</span> <button id="modeToggle" type="button">Create an account</button></div>
+        <div class="auth-security"><span>✓</span><p><strong>Private by default</strong><br>Your account data is saved separately from other workspaces.</p></div>
+      </div>
+      <p class="auth-disclaimer">Portfolio project · Email verification, account recovery and multi-factor sign-in are not configured.</p>
+    </section>
+  </main>
+  <script src="auth.js" defer></script>
+</body>
+</html>

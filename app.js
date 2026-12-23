@@ -1,32 +1,42 @@
-const STORAGE_KEY = 'scopewise-project-v1';
-const seedData = {
-  rate: 1500,
-  scope: [
-    { id: 's1', title: 'Website pages', details: 'Up to 5 responsive pages: Home, About, Services, Work and Contact.' },
-    { id: 's2', title: 'Visual direction', details: 'One design direction with colour palette and typography, approved before build.' },
-    { id: 's3', title: 'Contact form', details: 'Name, email and message fields with delivery to the studio inbox.' },
-    { id: 's4', title: 'Mobile responsive layout', details: 'Layouts tested at common mobile, tablet and desktop widths.' },
-    { id: 's5', title: 'SEO foundations', details: 'Page titles, descriptions and image alt text for agreed pages.' },
-    { id: 's6', title: 'Two revision rounds', details: 'Two consolidated rounds of feedback on the approved design.' }
-  ],
-  requests: [
-    { id: 'r1', title: 'Add a member login area', details: 'Could we add a login page so our members can access their resources?', date: 'Today', scopeId: null, hours: 3, status: 'review' },
-    { id: 'r2', title: 'Add one more service page', details: 'We have a new service to launch. Can we add a dedicated page for it?', date: 'Yesterday', scopeId: 's1', hours: 1.5, status: 'review' },
-    { id: 'r3', title: 'Update the contact form fields', details: 'Please add a phone number field to the contact form.', date: '18 Oct 2026', scopeId: 's3', hours: 0.5, status: 'agreed' }
-  ]
-};
-let data = loadData();
+let data = null;
+let signedInUser = null;
+let saveQueue = Promise.resolve();
 let activeFilter = 'all';
 let toastTimer;
 
-function loadData() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (stored && Array.isArray(stored.scope) && Array.isArray(stored.requests)) return stored;
-  } catch (_) {}
-  return structuredClone(seedData);
+async function loadWorkspace() {
+  const sessionResponse = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+  if (sessionResponse.status === 401) { window.location.replace('/login'); return false; }
+  if (!sessionResponse.ok) throw new Error('Unable to verify your sign-in.');
+  const session = await sessionResponse.json();
+  signedInUser = session.user;
+  const dataResponse = await fetch('/api/app-data', { credentials: 'same-origin', cache: 'no-store' });
+  if (dataResponse.status === 401) { window.location.replace('/login'); return false; }
+  if (!dataResponse.ok) throw new Error('Unable to load your workspace.');
+  data = (await dataResponse.json()).data;
+  const displayName = signedInUser.name || signedInUser.email;
+  document.querySelector('#profileName').textContent = displayName;
+  document.querySelector('#profileInitials').textContent = displayName.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+  render();
+  return true;
 }
-function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); render(); }
+function save() {
+  const snapshot = structuredClone(data);
+  saveQueue = saveQueue.then(async () => {
+    const response = await fetch('/api/app-data', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: snapshot }),
+    });
+    if (response.status === 401) { window.location.replace('/login'); return; }
+    if (!response.ok) throw new Error('Workspace changes could not be saved.');
+    render();
+  }).catch(error => {
+    toast(error.message || 'Workspace changes could not be saved.');
+  });
+  return saveQueue;
+}
 function escapeHtml(value = '') { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function money(value) { return '₹' + Math.round(value).toLocaleString('en-IN'); }
 function scopeName(id) { return data.scope.find(item => item.id === id)?.title || 'Possible change · not matched'; }
@@ -102,12 +112,11 @@ function openDetail(id) {
   const req = data.requests.find(r => r.id === id); if (!req) return;
   const dialog = document.querySelector('#detailDialog');
   const summary = `Hi,\n\nThe original scope includes: ${req.scopeId ? scopeName(req.scopeId) : '[relevant agreed scope item]'}.\n\nYour new request: “${req.title}”\n\nThis appears ${req.scopeId ? 'related to the agreed item above and may need clarification' : 'to be outside the items listed in our original scope'}. My current estimate is ${Number(req.hours || 0).toFixed(1)} additional hours (${money(Number(req.hours || 0) * data.rate)} at the project rate).\n\nPlease let me know how you would like to proceed. I’ll wait for your confirmation before starting this additional work.`;
-  document.querySelector('#detailContent').innerHTML = `<div class="detail-top"><div><div class="eyebrow">REQUEST DETAIL</div><h2>${escapeHtml(req.title)}</h2><div class="detail-meta">Logged ${escapeHtml(req.date)} · ${requestBadge(req.status)}</div></div><button class="close-button" data-close-detail aria-label="Close">×</button></div><div class="detail-section"><h4>CLIENT REQUEST</h4><p>${escapeHtml(req.details || 'No additional details were added.')}</p></div><div class="detail-section"><h4>COMPARE WITH AGREED SCOPE</h4><div class="detail-data"><div><span>Closest scope item</span><strong>${escapeHtml(scopeName(req.scopeId))}</strong></div><div><span>Current status</span><strong>${escapeHtml(statusDescription(req))}</strong></div></div></div><div class="detail-section"><h4>YOUR ESTIMATE</h4><div class="detail-data"><div><span>Additional time</span><strong>${Number(req.hours || 0).toFixed(1)} hours</strong></div><div><span>Potential value</span><strong>${money(Number(req.hours || 0) * data.rate)}</strong></div></div></div><div class="detail-section"><h4>DRAFT CHANGE SUMMARY <span style="font-weight:400;letter-spacing:0">· review before sharing</span></h4><div class="summary-box" id="summaryBox">${escapeHtml(summary)}</div></div><div class="detail-actions"><div class="detail-actions-left"><button class="detail-action" data-edit-request="${req.id}">Edit request</button><button class="detail-action" data-copy-summary>Copy summary</button></div><div class="detail-actions-right">${req.status === 'review' ? `<button class="detail-action danger" data-set-status="declined" data-id="${req.id}">Decline</button><button class="detail-action primary" data-set-status="agreed" data-id="${req.id}">Mark agreed</button>` : `<button class="detail-action" data-set-status="review" data-id="${req.id}">Reopen review</button>`}</div></div>`;
+  document.querySelector('#detailContent').innerHTML = `<div class="detail-top"><div><div class="eyebrow">REQUEST DETAIL</div><h2>${escapeHtml(req.title)}</h2><div class="detail-meta">Logged ${escapeHtml(req.date)} · ${requestBadge(req.status)}</div></div><button class="close-button" data-close-detail aria-label="Close">×</button></div><div class="detail-section"><h4>CLIENT REQUEST</h4><p>${escapeHtml(req.details || 'No additional details were added.')}</p></div><div class="detail-section"><h4>COMPARE WITH AGREED SCOPE</h4><div class="detail-data"><div><span>Closest scope item</span><strong>${escapeHtml(scopeName(req.scopeId))}</strong></div><div><span>Current status</span><strong>${escapeHtml(statusDescription(req))}</strong></div></div></div><div class="detail-section"><h4>YOUR ESTIMATE</h4><div class="detail-data"><div><span>Additional time</span><strong>${Number(req.hours || 0).toFixed(1)} hours</strong></div><div><span>Potential value</span><strong>${money(Number(req.hours || 0) * data.rate)}</strong></div></div></div><div class="detail-section"><h4>DRAFT CHANGE SUMMARY <span class="detail-hint">· review before sharing</span></h4><div class="summary-box" id="summaryBox">${escapeHtml(summary)}</div></div><div class="detail-actions"><div class="detail-actions-left"><button class="detail-action" data-edit-request="${req.id}">Edit request</button><button class="detail-action" data-copy-summary>Copy summary</button></div><div class="detail-actions-right">${req.status === 'review' ? `<button class="detail-action danger" data-set-status="declined" data-id="${req.id}">Decline</button><button class="detail-action primary" data-set-status="agreed" data-id="${req.id}">Mark agreed</button>` : `<button class="detail-action" data-set-status="review" data-id="${req.id}">Reopen review</button>`}</div></div>`;
   dialog.showModal();
 }
 
 document.addEventListener('click', event => {
-  const pocAnchor = event.target.closest('[data-poc-anchor]'); if (pocAnchor) { go('poc'); document.querySelector('#' + pocAnchor.dataset.pocAnchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const nav = event.target.closest('[data-view]'); if (nav) { event.preventDefault(); go(nav.dataset.view); return; }
   const viewLink = event.target.closest('[data-view-link]'); if (viewLink) { go(viewLink.dataset.viewLink); return; }
   if (event.target.closest('[data-open-request]')) { openRequestDialog(); return; }
@@ -153,6 +162,10 @@ document.querySelector('#rateForm').addEventListener('submit', event => {
   event.preventDefault(); data.rate = Number(document.querySelector('#rateInput').value || 0); document.querySelector('#rateDialog').close(); save(); toast('Hourly rate updated.');
 });
 document.querySelector('#projectSwitcher').addEventListener('click', () => toast('This demo includes one sample project.'));
-window.addEventListener('hashchange', () => { const requested = location.hash.slice(1); if (['overview','scope','requests','poc'].includes(requested)) go(requested); });
-const initialView = location.hash.slice(1); if (['overview','scope','requests','poc'].includes(initialView)) go(initialView);
-render();
+document.querySelector('#logoutButton').addEventListener('click', async () => {
+  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
+  finally { window.location.replace('/login'); }
+});
+window.addEventListener('hashchange', () => { const requested = location.hash.slice(1); if (['overview','scope','requests'].includes(requested)) go(requested); });
+const initialView = location.hash.slice(1); if (['overview','scope','requests'].includes(initialView)) go(initialView);
+loadWorkspace().catch(() => toast('Could not connect to your private workspace. Start the Scopewise server and try again.'));

@@ -1,0 +1,52 @@
+.auth-page{min-height:100vh;background:#f5f7f4;color:var(--ink)}
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:minmax(380px,.92fr) minmax(460px,1.08fr)}
+.auth-story{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:100vh;padding:38px clamp(32px,6vw,96px);background:#284b39;color:#f6faf6}
+.auth-story:before{position:absolute;z-index:-1;content:"";width:560px;height:560px;border:1px solid #ffffff16;border-radius:50%;right:-325px;bottom:-160px}
+.auth-brand{position:relative;z-index:1;padding:0;color:#fff;font-size:21px;letter-spacing:-.8px}
+.auth-brand .brand-mark{background:#f4f8f4;color:#315740}
+.auth-brand .brand-period{color:#d2a77f}
+.story-copy{max-width:560px;margin:auto 0 48px;padding-top:70px}
+.story-label{display:flex;align-items:center;gap:9px;color:#c4d5c7;font-size:10px;font-weight:700;letter-spacing:1.25px}
+.story-label span{width:7px;height:7px;border-radius:50%;background:#d7b27f;box-shadow:0 0 0 4px #ffffff12}
+.story-copy h1{margin:22px 0 13px;color:#fff;font:700 clamp(38px,4.1vw,57px)/1.12 'Manrope',sans-serif;letter-spacing:-2.6px}
+.story-copy>p{max-width:410px;margin:0;color:#d2ddd2;font-size:15px;line-height:1.7}
+.story-points{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:560px;margin-bottom:42px}
+.story-points>div{display:flex;align-items:flex-start;gap:11px;border-top:1px solid #ffffff25;padding-top:14px}
+.story-points>div>span{color:#c6d7c8;font:700 10px 'Manrope';letter-spacing:.4px}
+.story-points p{margin:0;color:#c9d5ca;font-size:11px;line-height:1.65}
+.story-points strong{color:#fff;font-weight:600}
+.story-foot{display:flex;align-items:center;gap:8px;color:#c4d2c5;font-size:10px}
+.privacy-mark{display:grid;place-items:center;width:23px;height:23px;border:1px solid #ffffff2d;border-radius:7px;color:#e1ece2;font-size:14px}
+.story-decoration{position:absolute;z-index:-1;width:250px;height:250px;right:-104px;bottom:135px;border:1px solid #ffffff18;border-radius:50%}
+.story-decoration span{position:absolute;inset:24px;border:1px solid #ffffff17;border-radius:50%}
+.story-decoration span:nth-child(2){inset:48px}.story-decoration span:nth-child(3){inset:72px}
+.auth-main{display:grid;place-content:center;padding:50px 32px}
+.auth-card{width:min(420px,calc(100vw - 36px));padding:42px 42px 34px;background:#fff;border:1px solid #e3e8e2;border-radius:19px;box-shadow:0 24px 65px rgba(31,43,37,.075)}
+.auth-card-mark{display:grid;place-items:center;width:40px;height:40px;margin-bottom:27px;border-radius:12px;background:#eaf2ec;color:#2d5740;font-size:19px}
+.auth-eyebrow{color:#768379;font-size:9px;font-weight:700;letter-spacing:1.2px}
+.auth-card h2{margin:9px 0 6px;font:700 29px/1.2 'Manrope',sans-serif;letter-spacing:-1.1px;color:#1f2b25}
+.auth-intro{margin:0 0 27px;color:#718076;font-size:12px;line-height:1.55}
+.auth-field{margin:0 0 18px}
+.auth-field label{display:block;margin-bottom:7px;color:#405046;font-size:11px;font-weight:600}
+.auth-field input{width:100%;min-height:47px;padding:0 13px;border:1px solid #dfe6df;border-radius:9px;background:#fff;color:#1f2b25;font:400 13px 'DM Sans',sans-serif;transition:border-color .18s,box-shadow .18s}
+.auth-field input::placeholder{color:#a0aaa1}
+.auth-field input:focus{border-color:#83a18a;outline:0;box-shadow:0 0 0 4px #eaf2ec}
+.password-wrap{position:relative}.password-wrap input{padding-right:64px}
+.password-toggle{position:absolute;top:50%;right:10px;transform:translateY(-50%);border:0;background:transparent;color:#52735a;font-size:10px;font-weight:700;padding:7px}
+.field-hint{display:block;margin-top:7px;color:#7a877d;font-size:10px}
+.auth-message{min-height:18px;margin:-3px 0 9px;color:#a14b3c;font-size:11px;line-height:1.5}
+.auth-message.success{color:#2e6947}
+.auth-submit{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #2d5740;border-radius:9px;background:#2d5740;color:white;font:600 12px 'DM Sans',sans-serif;box-shadow:0 6px 14px rgba(45,87,64,.14);transition:transform .15s,background .15s}
+.auth-submit:hover{transform:translateY(-1px);background:#244a35}.auth-submit:disabled{opacity:.66;cursor:wait;transform:none}
+.auth-submit span{font-size:16px;font-weight:400}
+.auth-switch{margin:22px 0 24px;text-align:center;color:#758077;font-size:11px}
+.auth-switch button{border:0;background:transparent;color:#2d6545;font:700 11px 'DM Sans',sans-serif;padding:4px}
+.auth-security{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #edf0ec;padding-top:17px}
+.auth-security>span{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#eaf2ec;color:#356447;font-size:11px;font-weight:700}
+.auth-security p{margin:0;color:#7d887f;font-size:10px;line-height:1.55}
+.auth-security strong{color:#506254;font-weight:600}
+.auth-disclaimer{max-width:420px;margin:16px auto 0;text-align:center;color:#88938a;font-size:9px;line-height:1.55}
+.hidden{display:none!important}
+.auth-page button:focus-visible,.auth-page a:focus-visible,.auth-page input:focus-visible{outline:3px solid #9ab6a0;outline-offset:2px}
+@media(max-width:900px){.auth-shell{grid-template-columns:minmax(300px,.8fr) minmax(420px,1.2fr)}.auth-story{padding:32px}.story-copy h1{font-size:42px}.auth-card{padding:36px 33px 30px}}
+@media(max-width:680px){.auth-shell{display:block}.auth-story{min-height:auto;padding:24px 24px 25px}.auth-brand{font-size:18px}.auth-brand .brand-mark{width:27px;height:27px;font-size:15px}.story-copy{margin:39px 0 0;padding:0}.story-copy h1{margin:15px 0 8px;font-size:34px;letter-spacing:-1.4px}.story-copy>p{font-size:12px}.story-points{display:none}.story-foot{margin-top:22px;font-size:9px}.story-decoration{width:155px;height:155px;right:-80px;bottom:-20px}.story-decoration span{inset:16px}.story-decoration span:nth-child(2){inset:32px}.story-decoration span:nth-child(3){inset:48px}.auth-main{padding:28px 18px 25px}.auth-card{width:min(420px,100%);padding:29px 23px 25px;border-radius:15px}.auth-card-mark{margin-bottom:20px}.auth-card h2{font-size:25px}.auth-intro{margin-bottom:22px}}
